@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Каталог керамогранита</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg: #f9f8f6; --surface: #ffffff; --border: #e8e6e1; --border-dark: #d0cdc7;
+  --text: #1a1916; --muted: #6b6860; --faint: #9a9690;
+  --tag-bg: #f0ede8;
+  --stock-green-bg: #edf5ea; --stock-green: #2d6a2d;
+  --stock-amber-bg: #fdf3e3; --stock-amber: #8a5a00;
+  --stock-gray-bg: #f0ede8; --stock-gray: #6b6860;
+}
+html { scroll-behavior: smooth; }
+body { background: var(--bg); color: var(--text); font-family: 'Inter', sans-serif; font-weight: 300; font-size: 14px; line-height: 1.6; }
+
+nav { background: var(--surface); border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; padding: 0 40px; height: 60px; position: sticky; top: 0; z-index: 100; }
+.brand { font-family: 'DM Serif Display', serif; font-size: 20px; color: var(--text); font-style: italic; }
+.nav-contact { font-size: 13px; color: var(--muted); }
+.nav-contact a { color: var(--text); text-decoration: none; font-weight: 400; }
+
+.hero { padding: 72px 40px 56px; max-width: 640px; }
+.hero-label { font-size: 11px; letter-spacing: 3px; text-transform: uppercase; color: var(--faint); margin-bottom: 16px; }
+.hero h1 { font-family: 'DM Serif Display', serif; font-size: clamp(36px, 5vw, 56px); font-weight: 400; line-height: 1.08; margin-bottom: 20px; }
+.hero p { font-size: 15px; color: var(--muted); line-height: 1.7; max-width: 420px; }
+
+.page-divider { height: 1px; background: var(--border); margin: 0 40px; }
+
+.section { padding: 56px 40px; }
+.section + .section { border-top: 1px solid var(--border); }
+.section-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 40px; margin-bottom: 40px; flex-wrap: wrap; }
+.section-tag { display: block; font-size: 10px; letter-spacing: 2.5px; text-transform: uppercase; color: var(--faint); margin-bottom: 10px; }
+.section-title { font-family: 'DM Serif Display', serif; font-size: 32px; font-weight: 400; line-height: 1.1; }
+.section-meta { font-size: 13px; color: var(--muted); line-height: 1.6; max-width: 300px; padding-top: 6px; text-align: right; }
+
+.tile-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1px; background: var(--border); border: 1px solid var(--border); }
+
+.tile-card { background: var(--surface); cursor: pointer; transition: background 0.15s; position: relative; }
+.tile-card:hover { background: #fdfdfc; }
+.tile-card:hover .card-cta { opacity: 1; }
+
+.swatch { width: 100%; aspect-ratio: 1; position: relative; overflow: hidden; }
+.swatch-inner { width: 100%; height: 100%; }
+.card-cta { position: absolute; inset: 0; display: flex; align-items: flex-end; padding: 16px; opacity: 0; transition: opacity 0.2s; background: linear-gradient(to top, rgba(0,0,0,0.18) 0%, transparent 60%); }
+.cta-btn { background: var(--surface); border: none; color: var(--text); font-family: 'Inter', sans-serif; font-size: 11px; font-weight: 500; letter-spacing: 1.5px; text-transform: uppercase; padding: 8px 16px; cursor: pointer; }
+.badge { position: absolute; top: 12px; left: 12px; font-size: 9px; letter-spacing: 2px; text-transform: uppercase; font-weight: 500; padding: 4px 8px; background: var(--text); color: var(--surface); }
+
+.card-body { padding: 20px; }
+.card-name { font-family: 'DM Serif Display', serif; font-size: 18px; font-weight: 400; color: var(--text); margin-bottom: 2px; line-height: 1.2; }
+.card-article { font-size: 11px; color: var(--faint); letter-spacing: 1px; margin-bottom: 14px; }
+.card-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 16px; }
+.tag { font-size: 10px; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); background: var(--tag-bg); padding: 3px 8px; }
+.card-bottom { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 14px; border-top: 1px solid var(--border); }
+.card-price { font-family: 'DM Serif Display', serif; font-size: 22px; color: var(--text); }
+.card-price-unit { font-family: 'Inter', sans-serif; font-size: 11px; color: var(--faint); font-weight: 300; }
+.stock-badge { font-size: 10px; letter-spacing: 1px; text-transform: uppercase; padding: 3px 8px; font-weight: 400; }
+.stock-badge.in-stock { background: var(--stock-green-bg); color: var(--stock-green); }
+.stock-badge.low-stock { background: var(--stock-amber-bg); color: var(--stock-amber); }
+.stock-badge.on-order { background: var(--stock-gray-bg); color: var(--stock-gray); }
+
+.modal-wrap { display: none; position: fixed; inset: 0; z-index: 200; background: rgba(20,18,15,0.7); align-items: center; justify-content: center; padding: 20px; }
+.modal-wrap.open { display: flex; }
+.modal { background: var(--surface); width: 100%; max-width: 740px; max-height: 90vh; overflow-y: auto; display: grid; grid-template-columns: 1fr 1fr; position: relative; animation: mIn 0.25s ease; }
+@keyframes mIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+.modal-swatch { aspect-ratio: 1; position: relative; overflow: hidden; }
+.modal-swatch-inner { width: 100%; height: 100%; }
+.modal-close { position: absolute; top: 14px; right: 14px; background: rgba(255,255,255,0.9); border: none; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; font-size: 16px; cursor: pointer; color: var(--text); z-index: 10; }
+.modal-body { padding: 36px 32px; display: flex; flex-direction: column; }
+.modal-tag { font-size: 10px; letter-spacing: 2.5px; text-transform: uppercase; color: var(--faint); margin-bottom: 8px; }
+.modal-title { font-family: 'DM Serif Display', serif; font-size: 28px; color: var(--text); margin-bottom: 4px; }
+.modal-article { font-size: 11px; color: var(--faint); letter-spacing: 1px; margin-bottom: 24px; }
+.modal-hr { height: 1px; background: var(--border); margin-bottom: 20px; }
+.specs-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 16px; margin-bottom: 28px; }
+.spec-label { font-size: 9px; letter-spacing: 2px; text-transform: uppercase; color: var(--faint); margin-bottom: 2px; }
+.spec-value { font-size: 13px; font-weight: 400; color: var(--text); }
+.modal-footer { margin-top: auto; padding-top: 24px; border-top: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.modal-price { font-family: 'DM Serif Display', serif; font-size: 32px; color: var(--text); line-height: 1; }
+.modal-price-note { font-size: 11px; color: var(--faint); margin-top: 2px; }
+.modal-cta { background: var(--text); color: var(--surface); border: none; padding: 12px 24px; font-family: 'Inter', sans-serif; font-size: 11px; font-weight: 500; letter-spacing: 2px; text-transform: uppercase; cursor: pointer; white-space: nowrap; transition: opacity 0.15s; }
+.modal-cta:hover { opacity: 0.82; }
+
+footer { border-top: 1px solid var(--border); padding: 48px 40px; display: flex; align-items: flex-start; justify-content: space-between; gap: 32px; flex-wrap: wrap; }
+.footer-brand { font-family: 'DM Serif Display', serif; font-size: 22px; font-style: italic; margin-bottom: 8px; }
+.footer-desc { font-size: 13px; color: var(--muted); max-width: 280px; line-height: 1.6; }
+.footer-contacts { font-size: 13px; color: var(--muted); line-height: 2; text-align: right; }
+.footer-contacts a { color: var(--text); text-decoration: none; font-weight: 400; }
+
+@media (max-width: 680px) {
+  nav, .hero, .section, footer { padding-left: 20px; padding-right: 20px; }
+  .page-divider { margin: 0 20px; }
+  .nav-contact { display: none; }
+  .section-meta { display: none; }
+  .modal { grid-template-columns: 1fr; }
+  footer { flex-direction: column; }
+  .footer-contacts { text-align: left; }
+}
+@media (max-width: 420px) {
+  .tile-grid { grid-template-columns: 1fr 1fr; }
+  .card-body { padding: 12px; }
+  .card-name { font-size: 15px; }
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="brand">Stone & Form</div>
+  <div class="nav-contact"><a href="tel:+77001234567">+7 700 123-45-67</a></div>
+</nav>
+
+<div class="hero">
+  <div class="hero-label">Каталог 2025</div>
+  <h1>Керамогранит</h1>
+  <p>Актуальный ассортимент с ценами и наличием. Два основных формата — 120×60 и 60×60 см.</p>
+</div>
+
+<div class="page-divider"></div>
+
+<!-- ══ 120×60 ══ -->
+<section class="section" id="f1260">
+  <div class="section-head">
+    <div>
+      <span class="section-tag">Формат</span>
+      <h2 class="section-title">120 × 60 см</h2>
+    </div>
+    <p class="section-meta">Крупный формат для просторных помещений. Меньше швов, визуально расширяет пространство.</p>
+  </div>
+  <div class="tile-grid">
+
+    <div class="tile-card" data-name="Calacatta Oro" data-article="KG-CO-1260" data-format="1200×600 мм" data-finish="Полированный" data-slip="R9" data-thick="10 мм" data-color="Белый / золотые прожилки" data-collection="Marble Classic" data-price="5 800" data-stock="in-stock">
+      <div class="swatch"><div class="swatch-inner" style="background:linear-gradient(145deg,#f5f0e8,#ede5d5 40%,#ddd0b8 70%,#e8dfc8);"><svg width="100%" height="100%" viewBox="0 0 300 300" style="position:absolute;inset:0;opacity:.45"><path d="M0 120 Q120 90 250 130 Q280 160 300 200 Q180 180 50 220 Q20 170 0 120Z" fill="rgba(168,128,60,0.25)"/><path d="M80 0 Q200 30 300 10 Q280 80 300 140 Q180 110 80 150 Q60 70 80 0Z" fill="rgba(148,110,45,0.2)"/></svg></div><div class="card-cta"><button class="cta-btn">Подробнее</button></div><div class="badge">Хит</div></div>
+      <div class="card-body"><div class="card-name">Calacatta Oro</div><div class="card-article">KG-CO-1260</div><div class="card-tags"><span class="tag">Полированный</span><span class="tag">R9</span><span class="tag">10 мм</span></div><div class="card-bottom"><div><span class="card-price">5 800</span><span class="card-price-unit"> ₸/м²</span></div><span class="stock-badge in-stock">В наличии</span></div></div>
+    </div>
+
+    <div class="tile-card" data-name="Nero Assoluto" data-article="KG-NA-1260" data-format="1200×600 мм" data-finish="Матовый" data-slip="R10" data-thick="10 мм" data-color="Чёрный" data-collection="Dark Edition" data-price="4 200" data-stock="in-stock">
+      <div class="swatch"><div class="swatch-inner" style="background:linear-gradient(145deg,#1c1c1c,#252525 40%,#1a1a1a 70%,#2c2c2a);"><svg width="100%" height="100%" viewBox="0 0 300 300" style="position:absolute;inset:0;opacity:.3"><path d="M0 80 Q150 60 300 90 Q200 140 280 180 Q150 170 30 200Z" fill="rgba(255,255,255,0.06)"/></svg></div><div class="card-cta"><button class="cta-btn">Подробнее</button></div></div>
+      <div class="card-body"><div class="card-name">Nero Assoluto</div><div class="card-article">KG-NA-1260</div><div class="card-tags"><span class="tag">Матовый</span><span class="tag">R10</span><span class="tag">10 мм</span></div><div class="card-bottom"><div><span class="card-price">4 200</span><span class="card-price-unit"> ₸/м²</span></div><span class="stock-badge in-stock">В наличии</span></div></div>
+    </div>
+
+    <div class="tile-card" data-name="Concrete Light" data-article="KG-CL-1260" data-format="1200×600 мм" data-finish="Рект. матовый" data-slip="R11" data-thick="10 мм" data-color="Светло-серый" data-collection="Urban Concrete" data-price="3 600" data-stock="in-stock">
+      <div class="swatch"><div class="swatch-inner" style="background:linear-gradient(145deg,#c8c4bc,#bab6ae 40%,#aaa69e 70%,#b8b4ac);"></div><div class="card-cta"><button class="cta-btn">Подробнее</button></div></div>
+      <div class="card-body"><div class="card-name">Concrete Light</div><div class="card-article">KG-CL-1260</div><div class="card-tags"><span class="tag">Матовый</span><span class="tag">R11</span><span class="tag">10 мм</span></div><div class="card-bottom"><div><span class="card-price">3 600</span><span class="card-price-unit"> ₸/м²</span></div><span class="stock-badge in-stock">В наличии</span></div></div>
+    </div>
+
+    <div class="tile-card" data-name="Sahara Beige" data-article="KG-SB-1260" data-format="1200×600 мм" data-finish="Натуральный" data-slip="R11" data-thick="9 мм" data-color="Бежевый / тёплый" data-collection="Sand Stone" data-price="3 900" data-stock="low-stock">
+      <div class="swatch"><div class="swatch-inner" style="background:linear-gradient(145deg,#d4c8a8,#c8ba90 40%,#bfb080 70%,#cdc0a0);"></div><div class="card-cta"><button class="cta-btn">Подробнее</button></div><div class="badge" style="background:#8a7a5a;">Мало</div></div>
+      <div class="card-body"><div class="card-name">Sahara Beige</div><div class="card-article">KG-SB-1260</div><div class="card-tags"><span class="tag">Натуральный</span><span class="tag">R11</span><span class="tag">9 мм</span></div><div class="card-bottom"><div><span class="card-price">3 900</span><span class="card-price-unit"> ₸/м²</span></div><span class="stock-badge low-stock">Мало</span></div></div>
+    </div>
+
+    <div class="tile-card" data-name="Statuario White" data-article="KG-SW-1260" data-format="1200×600 мм" data-finish="Лаппатированный" data-slip="R9" data-thick="11 мм" data-color="Белый / серые прожилки" data-collection="Marble Prestige" data-price="6 400" data-stock="on-order">
+      <div class="swatch"><div class="swatch-inner" style="background:linear-gradient(110deg,#efefec,#e5e3df 50%,#d8d5cf);"><svg width="100%" height="100%" viewBox="0 0 300 300" style="position:absolute;inset:0;opacity:.4"><path d="M20 0 Q80 50 60 120 Q40 180 80 240 Q60 270 0 300 L0 0Z" fill="rgba(100,95,90,0.25)"/></svg></div><div class="card-cta"><button class="cta-btn">Подробнее</button></div><div class="badge" style="background:#606060;">Заказ</div></div>
+      <div class="card-body"><div class="card-name">Statuario White</div><div class="card-article">KG-SW-1260</div><div class="card-tags"><span class="tag">Лаппатированный</span><span class="tag">R9</span><span class="tag">11 мм</span></div><div class="card-bottom"><div><span class="card-price">6 400</span><span class="card-price-unit"> ₸/м²</span></div><span class="stock-badge on-order">Под заказ</span></div></div>
+    </div>
+
+    <div class="tile-card" data-name="Basalt Antracite" data-article="KG-BA-1260" data-format="1200×600 мм" data-finish="Матовый" data-slip="R11" data-thick="10 мм" data-color="Антрацит" data-collection="Urban Concrete" data-price="4 100" data-stock="in-stock">
+      <div class="swatch"><div class="swatch-inner" style="background:linear-gradient(145deg,#3a3a38,#2e2e2c 40%,#242422 70%,#303030);"></div><div class="card-cta"><button class="cta-btn">Подробнее</button></div><div class="badge">Новинка</div></div>
+      <div class="card-body"><div class="card-name">Basalt Antracite</div><div class="card-article">KG-BA-1260</div><div class="card-tags"><span class="tag">Матовый</span><span class="tag">R11</span><span class="tag">10 мм</span></div><div class="card-bottom"><div><span class="card-price">4 100</span><span class="card-price-unit"> ₸/м²</span></div><span class="stock-badge in-stock">В наличии</span></div></div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ══ 60×60 ══ -->
+<section class="section" id="f6060">
+  <div class="section-head">
+    <div>
+      <span class="section-tag">Формат</span>
+      <h2 class="section-title">60 × 60 см</h2>
+    </div>
+    <p class="section-meta">Универсальный формат для жилых и коммерческих помещений, ванных комнат и кухонь.</p>
+  </div>
+  <div class="tile-grid">
+
+    <div class="tile-card" data-name="Carrara Bianco" data-article="KG-CB-6060" data-format="600×600 мм" data-finish="Полированный" data-slip="R9" data-thick="9 мм" data-color="Белый / серые прожилки" data-collection="Marble Classic" data-price="3 200" data-stock="in-stock">
+      <div class="swatch"><div class="swatch-inner" style="background:linear-gradient(135deg,#f0eeeb,#e8e4df 30%,#d9d3ca 60%,#e8e4df);"><svg width="100%" height="100%" viewBox="0 0 300 300" style="position:absolute;inset:0;opacity:.45"><path d="M0 80 Q150 60 300 90 Q200 140 280 180 Q150 170 30 200 Q80 140 0 80Z" fill="rgba(120,115,110,0.28)"/><path d="M50 10 Q200 40 280 20 Q250 100 300 150 Q200 120 100 160 Q80 80 50 10Z" fill="rgba(100,95,90,0.2)"/></svg></div><div class="card-cta"><button class="cta-btn">Подробнее</button></div><div class="badge">Хит</div></div>
+      <div class="card-body"><div class="card-name">Carrara Bianco</div><div class="card-article">KG-CB-6060</div><div class="card-tags"><span class="tag">Полированный</span><span class="tag">R9</span><span class="tag">9 мм</span></div><div class="card-bottom"><div><span class="card-price">3 200</span><span class="card-price-unit"> ₸/м²</span></div><span class="stock-badge in-stock">В наличии</span></div></div>
+    </div>
+
+    <div class="tile-card" data-name="Nero Marquina" data-article="KG-NM-6060" data-format="600×600 мм" data-finish="Матовый" data-slip="R10" data-thick="9 мм" data-color="Чёрный / белые прожилки" data-collection="Dark Edition" data-price="2 900" data-stock="in-stock">
+      <div class="swatch"><div class="swatch-inner" style="background:linear-gradient(145deg,#1a1a1a,#252525 40%,#1c1c1c 70%,#2a2a2a);"><svg width="100%" height="100%" viewBox="0 0 300 300" style="position:absolute;inset:0;opacity:.5"><path d="M0 80 Q150 60 300 90 Q200 140 280 180 Q150 170 30 200 Q80 140 0 80Z" fill="rgba(255,255,255,0.07)"/></svg></div><div class="card-cta"><button class="cta-btn">Подробнее</button></div></div>
+      <div class="card-body"><div class="card-name">Nero Marquina</div><div class="card-article">KG-NM-6060</div><div class="card-tags"><span class="tag">Матовый</span><span class="tag">R10</span><span class="tag">9 мм</span></div><div class="card-bottom"><div><span class="card-price">2 900</span><span class="card-price-unit"> ₸/м²</span></div><span class="stock-badge in-stock">В наличии</span></div></div>
+    </div>
+
+    <div class="tile-card" data-name="Urban Warm Grey" data-article="KG-UG-6060" data-format="600×600 мм" data-finish="Матовый" data-slip="R11" data-thick="9 мм" data-color="Тёплый серый" data-collection="Urban Concrete" data-price="2 600" data-stock="in-stock">
+      <div class="swatch"><div class="swatch-inner" style="background:linear-gradient(145deg,#a8a39a,#9c9790 40%,#8e8a82 70%,#9a9690);"></div><div class="card-cta"><button class="cta-btn">Подробнее</button></div></div>
+      <div class="card-body"><div class="card-name">Urban Warm Grey</div><div class="card-article">KG-UG-6060</div><div class="card-tags"><span class="tag">Матовый</span><span class="tag">R11</span><span class="tag">9 мм</span></div><div class="card-bottom"><div><span class="card-price">2 600</span><span class="card-price-unit"> ₸/м²</span></div><span class="stock-badge in-stock">В наличии</span></div></div>
+    </div>
+
+    <div class="tile-card" data-name="Ivory Sand" data-article="KG-IS-6060" data-format="600×600 мм" data-finish="Матовый" data-slip="R11" data-thick="9 мм" data-color="Слоновая кость" data-collection="Sand Stone" data-price="2 400" data-stock="in-stock">
+      <div class="swatch"><div class="swatch-inner" style="background:linear-gradient(145deg,#e8e0cc,#dcd4bc 40%,#cfc6ac 70%,#d8d0ba);"></div><div class="card-cta"><button class="cta-btn">Подробнее</button></div></div>
+      <div class="card-body"><div class="card-name">Ivory Sand</div><div class="card-article">KG-IS-6060</div><div class="card-tags"><span class="tag">Матовый</span><span class="tag">R11</span><span class="tag">9 мм</span></div><div class="card-bottom"><div><span class="card-price">2 400</span><span class="card-price-unit"> ₸/м²</span></div><span class="stock-badge in-stock">В наличии</span></div></div>
+    </div>
+
+    <div class="tile-card" data-name="Forest Green" data-article="KG-FG-6060" data-format="600×600 мм" data-finish="Матовый" data-slip="R11" data-thick="9 мм" data-color="Тёмно-зелёный" data-collection="Natural Color" data-price="3 100" data-stock="low-stock">
+      <div class="swatch"><div class="swatch-inner" style="background:linear-gradient(145deg,#3d5440,#324838 40%,#283c30 70%,#364642);"></div><div class="card-cta"><button class="cta-btn">Подробнее</button></div><div class="badge" style="background:#2d4a30;">Мало</div></div>
+      <div class="card-body"><div class="card-name">Forest Green</div><div class="card-article">KG-FG-6060</div><div class="card-tags"><span class="tag">Матовый</span><span class="tag">R11</span><span class="tag">9 мм</span></div><div class="card-bottom"><div><span class="card-price">3 100</span><span class="card-price-unit"> ₸/м²</span></div><span class="stock-badge low-stock">Мало</span></div></div>
+    </div>
+
+    <div class="tile-card" data-name="Terracotta Brown" data-article="KG-TB-6060" data-format="600×600 мм" data-finish="Натуральный" data-slip="R12" data-thick="9 мм" data-color="Терракота" data-collection="Natural Color" data-price="2 800" data-stock="on-order">
+      <div class="swatch"><div class="swatch-inner" style="background:linear-gradient(145deg,#b86040,#a05038 40%,#8c4230 70%,#a85840);"></div><div class="card-cta"><button class="cta-btn">Подробнее</button></div><div class="badge" style="background:#7a3a28;">Заказ</div></div>
+      <div class="card-body"><div class="card-name">Terracotta Brown</div><div class="card-article">KG-TB-6060</div><div class="card-tags"><span class="tag">Натуральный</span><span class="tag">R12</span><span class="tag">9 мм</span></div><div class="card-bottom"><div><span class="card-price">2 800</span><span class="card-price-unit"> ₸/м²</span></div><span class="stock-badge on-order">Под заказ</span></div></div>
+    </div>
+
+  </div>
+</section>
+
+<footer>
+  <div>
+    <div class="footer-brand">Stone & Form</div>
+    <p class="footer-desc">Керамогранит для жилых и коммерческих объектов. Актуальный каталог с ценами.</p>
+  </div>
+  <div class="footer-contacts">
+    <a href="tel:+77001234567">+7 700 123-45-67</a><br>
+    <a href="https://wa.me/77001234567">WhatsApp</a><br>
+    г. Актау &nbsp;·&nbsp; Пн–Сб 9:00–18:00
+  </div>
+</footer>
+
+<!-- MODAL -->
+<div class="modal-wrap" id="modal">
+  <div class="modal">
+    <button class="modal-close" id="mClose">✕</button>
+    <div class="modal-swatch"><div class="modal-swatch-inner" id="mSwatch"></div></div>
+    <div class="modal-body">
+      <div class="modal-tag" id="mCollection"></div>
+      <div class="modal-title" id="mName"></div>
+      <div class="modal-article" id="mArticle"></div>
+      <div class="modal-hr"></div>
+      <div class="specs-grid" id="mSpecs"></div>
+      <div class="modal-footer">
+        <div>
+          <div class="modal-price" id="mPrice"></div>
+          <div class="modal-price-note">за м² · с НДС · <span id="mStock"></span></div>
+        </div>
+        <button class="modal-cta" id="mCta">Запросить в WhatsApp</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const modal = document.getElementById('modal');
+function openModal(card) {
+  const d = card.dataset;
+  document.getElementById('mCollection').textContent = d.collection;
+  document.getElementById('mName').textContent = d.name;
+  document.getElementById('mArticle').textContent = d.article;
+  const sw = document.getElementById('mSwatch');
+  sw.style.cssText = 'width:100%;height:100%;' + card.querySelector('.swatch-inner').style.cssText;
+  const svgEl = card.querySelector('.swatch svg');
+  sw.innerHTML = svgEl ? svgEl.outerHTML : '';
+  const specs = [
+    {label:'Формат', val:d.format},
+    {label:'Поверхность', val:d.finish},
+    {label:'Толщина', val:d.thick},
+    {label:'Скользкость', val:d.slip},
+    {label:'Цвет', val:d.color},
+    {label:'Коллекция', val:d.collection},
+  ];
+  document.getElementById('mSpecs').innerHTML = specs.map(s =>
+    `<div><div class="spec-label">${s.label}</div><div class="spec-value">${s.val}</div></div>`
+  ).join('');
+  document.getElementById('mPrice').textContent = d.price + ' ₸';
+  const sm = {'in-stock':'В наличии','low-stock':'Остаток ограничен','on-order':'Под заказ'};
+  document.getElementById('mStock').textContent = sm[d.stock] || '';
+  const msg = `Здравствуйте! Интересует ${d.name} (${d.article}), формат ${d.format}.`;
+  document.getElementById('mCta').onclick = () => window.open('https://wa.me/77001234567?text='+encodeURIComponent(msg));
+  modal.classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closeModal() { modal.classList.remove('open'); document.body.style.overflow = ''; }
+document.getElementById('mClose').addEventListener('click', closeModal);
+modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+document.querySelectorAll('.tile-card').forEach(c => c.addEventListener('click', () => openModal(c)));
+</script>
+</body>
+</html>
